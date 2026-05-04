@@ -1,0 +1,75 @@
+{% extends 'admin_base.html' %}
+{% block title %}Users · RepairHub Admin{% endblock %}
+{% block page_title %}Users{% endblock %}
+{% block page_subtitle %}All registered users{% endblock %}
+
+{% block content %}
+<div class="pg-header fu">
+  <div><h1>Users</h1><p>{{ total_users }} registered user{{ total_users|pluralize }}</p></div>
+</div>
+
+<div class="a-card fu fu-1">
+  {% if users %}
+  <div class="a-table-wrap">
+    <table class="a-table">
+      <thead><tr><th>User</th><th>Email</th><th>Joined</th><th>Bookings</th><th>Role</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>
+            <div class="user-cell">
+              <div class="mini-avatar" style="{% if u.is_superuser %}background:linear-gradient(135deg,#ffae00,#ff8c00);{% endif %}">{{ u.username|make_list|first|upper }}</div>
+              <div>
+                <div style="font-weight:500;">{{ u.username }}</div>
+                {% if u.is_superuser %}<div style="font-size:.7rem;color:#ffae00;">Superuser</div>
+                {% elif u.is_staff %}<div style="font-size:.7rem;color:#00f0ff;">Staff</div>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td style="color:rgba(255,255,255,.5);">{{ u.email|default:"—" }}</td>
+          <td style="color:rgba(255,255,255,.4);white-space:nowrap;">{{ u.date_joined|date:"M d, Y" }}</td>
+          <td>
+            {% if u.booking_count > 0 %}
+            <a href="{% url 'admin_bookings' %}?q={{ u.username }}" class="pill pill-cyan">{{ u.booking_count }} booking{{ u.booking_count|pluralize }}</a>
+            {% else %}
+            <span style="color:rgba(255,255,255,.25);font-size:.82rem;">No bookings</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.is_superuser %}<span class="s-badge" style="background:rgba(255,174,0,.12);border:1px solid rgba(255,174,0,.25);color:#ffae00;"><i class="fas fa-shield-alt"></i> Admin</span>
+            {% elif u.is_staff %}<span class="s-badge s-scheduled"><i class="fas fa-user-shield"></i> Staff</span>
+            {% else %}<span class="s-badge" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.5);"><i class="fas fa-user"></i> User</span>{% endif %}
+          </td>
+          <td>
+            {% if not u.is_superuser %}
+            <form method="POST" action="{% url 'admin_toggle_staff' %}" style="display:inline;margin-right:4px;">
+              {% csrf_token %}
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <button type="submit" class="btn {% if u.is_staff %}btn-warning{% else %}btn-ghost{% endif %} btn-xs" title="{% if u.is_staff %}Remove Staff{% else %}Make Staff{% endif %}">
+                <i class="fas fa-user-shield"></i>
+              </button>
+            </form>
+            {% endif %}
+            {% if request.user.is_superuser and not u == request.user %}
+            <form method="POST" action="{% url 'admin_toggle_superuser' %}" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <button type="submit" class="btn {% if u.is_superuser %}btn-warning{% else %}btn-ghost{% endif %} btn-xs" title="{% if u.is_superuser %}Remove Admin{% else %}Make Admin{% endif %}">
+                <i class="fas fa-shield-alt"></i>
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:60px;color:rgba(255,255,255,.25);">
+    <i class="fas fa-users" style="font-size:2.5rem;margin-bottom:14px;display:block;"></i>
+    <p>No users yet</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

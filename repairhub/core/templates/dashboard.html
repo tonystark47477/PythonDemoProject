@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard · RepairHub{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+  <div>
+    <h1>My Dashboard</h1>
+    <p>Manage your repair bookings</p>
+  </div>
+  <a href="{% url 'package_list' %}" class="new-booking-btn"><i class="fas fa-plus"></i> New Booking</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <i class="fas fa-clock stat-icon" style="color:#ffae00;"></i>
+    <div><span class="stat-value">{{ pending_count }}</span><span class="stat-label">Pending</span></div>
+  </div>
+  <div class="stat-card">
+    <i class="fas fa-tools stat-icon" style="color:#00f0ff;"></i>
+    <div><span class="stat-value">{{ inprogress_count }}</span><span class="stat-label">In Progress</span></div>
+  </div>
+  <div class="stat-card">
+    <i class="fas fa-check-circle stat-icon" style="color:#00ff9c;"></i>
+    <div><span class="stat-value">{{ completed_count }}</span><span class="stat-label">Completed</span></div>
+  </div>
+</div>
+
+{% if bookings %}
+  <!-- Filter tabs -->
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="filterRows('all',this)">All <span class="tab-count">{{ bookings|length }}</span></button>
+    <button class="filter-tab" onclick="filterRows('Pending',this)">Pending</button>
+    <button class="filter-tab" onclick="filterRows('Pickup Scheduled',this)">Pickup Scheduled</button>
+    <button class="filter-tab" onclick="filterRows('In Progress',this)">In Progress</button>
+    <button class="filter-tab" onclick="filterRows('Completed',this)">Completed</button>
+    <button class="filter-tab" onclick="filterRows('Cancelled',this)">Cancelled</button>
+  </div>
+
+  <div class="table-container">
+    <table class="glass-table">
+      <thead>
+        <tr><th>Package</th><th>Device</th><th>Date</th><th>Status</th><th>Payment</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for booking in bookings %}
+        <tr class="booking-row" data-status="{{ booking.status }}">
+          <td>
+            <a href="{% url 'booking_detail' booking.id %}" class="booking-link">
+              {{ booking.package.name }} <i class="fas fa-external-link-alt"></i>
+            </a>
+          </td>
+          <td>{{ booking.device_model }}</td>
+          <td><i class="fas fa-calendar-alt" style="color:#00f0ff;margin-right:5px;"></i>{{ booking.preferred_date|date:"M d, Y" }}</td>
+          <td>
+            {% if booking.status == 'Pending' %}<span class="badge pending"><i class="fas fa-clock"></i> {{ booking.status }}</span>
+            {% elif booking.status == 'Pickup Scheduled' %}<span class="badge scheduled"><i class="fas fa-truck"></i> {{ booking.status }}</span>
+            {% elif booking.status == 'In Progress' %}<span class="badge progress"><i class="fas fa-spinner fa-spin"></i> {{ booking.status }}</span>
+            {% elif booking.status == 'Completed' %}<span class="badge completed"><i class="fas fa-check-circle"></i> {{ booking.status }}</span>
+            {% elif booking.status == 'Cancelled' %}<span class="badge cancelled"><i class="fas fa-times-circle"></i> {{ booking.status }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if booking.payment_status == 'Paid' %}<span class="badge payment-paid"><i class="fas fa-wallet"></i> Paid</span>
+            {% elif booking.payment_status == 'Refunded' %}<span class="badge payment-refunded"><i class="fas fa-undo"></i> Refunded</span>
+            {% else %}<span class="badge payment-pending"><i class="fas fa-hourglass-half"></i> Pending</span>{% endif %}
+          </td>
+          <td>
+            {% if booking.status == 'Pending' %}
+            <form method="POST" action="{% url 'cancel_booking' booking.id %}" onsubmit="return confirm('Cancel this booking?');" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="cancel-btn"><i class="fas fa-ban"></i> Cancel</button>
+            </form>
+            {% else %}<span class="no-action">—</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-dashboard">
+    <i class="fas fa-calendar-times"></i>
+    <h3>No Bookings Yet</h3>
+    <p>Start by booking your first repair package</p>
+    <a href="{% url 'package_list' %}" class="browse-btn"><i class="fas fa-search"></i> Browse Packages</a>
+  </div>
+{% endif %}
+
+<style>
+  .dashboard-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;flex-wrap:wrap;gap:20px;}
+  .dashboard-header h1{font-size:2.5rem;font-weight:700;background:linear-gradient(135deg,#fff,rgba(255,255,255,.9));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;}
+  .dashboard-header p{color:rgba(255,255,255,.5);}
+  .new-booking-btn{padding:14px 30px;background:linear-gradient(135deg,#00f0ff,#00c8ff);color:#0f0f11;text-decoration:none;border-radius:50px;font-weight:600;transition:all .3s;display:flex;align-items:center;gap:8px;box-shadow:0 0 30px rgba(0,240,255,.3);}
+  .new-booking-btn:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(0,240,255,.5);}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:25px;margin-bottom:30px;}
+  .stat-card{background:rgba(20,20,24,.5);backdrop-filter:blur(15px);border:1px solid rgba(0,240,255,.15);border-radius:20px;padding:25px;display:flex;align-items:center;gap:20px;transition:all .3s;}
+  .stat-card:hover{border-color:rgba(0,240,255,.3);box-shadow:0 10px 30px rgba(0,0,0,.3);transform:translateY(-5px);}
+  .stat-icon{font-size:2.5rem;}
+  .stat-value{display:block;font-size:2rem;font-weight:700;}
+  .stat-label{color:rgba(255,255,255,.5);font-size:.9rem;}
+
+  /* Filter tabs */
+  .filter-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .filter-tab{padding:7px 16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;color:rgba(255,255,255,.5);font-size:.82rem;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;}
+  .filter-tab:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .filter-tab.active{background:rgba(0,240,255,.12);border-color:rgba(0,240,255,.3);color:#00f0ff;}
+  .tab-count{background:rgba(0,240,255,.2);border-radius:20px;padding:1px 7px;font-size:.72rem;margin-left:4px;}
+
+  .table-container{background:rgba(20,20,24,.3);backdrop-filter:blur(15px);border:1px solid rgba(0,240,255,.15);border-radius:30px;overflow:hidden;margin-top:8px;}
+  .glass-table{width:100%;border-collapse:collapse;}
+  .glass-table th{text-align:left;padding:20px;background:rgba(0,240,255,.05);color:#00f0ff;font-weight:600;font-size:.9rem;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid rgba(0,240,255,.2);}
+  .glass-table td{padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.05);}
+  .glass-table tr:last-child td{border-bottom:none;}
+  .glass-table tbody tr{transition:all .3s;}
+  .glass-table tbody tr:hover{background:rgba(0,240,255,.05);}
+  .booking-link{color:#00f0ff;text-decoration:none;font-weight:500;display:flex;align-items:center;gap:8px;}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 15px;border-radius:50px;font-size:.85rem;font-weight:600;}
+  .badge.pending        {background:rgba(255,174,0,.15); border:1px solid #ffae00;color:#ffae00;}
+  .badge.scheduled      {background:rgba(0,240,255,.15); border:1px solid #00f0ff;color:#00f0ff;}
+  .badge.progress       {background:rgba(128,0,255,.15); border:1px solid #8000ff;color:#b380ff;}
+  .badge.completed      {background:rgba(0,255,156,.15); border:1px solid #00ff9c;color:#00ff9c;}
+  .badge.cancelled      {background:rgba(255,59,92,.15); border:1px solid #ff3b5c;color:#ff3b5c;}
+  .badge.payment-paid   {background:rgba(0,255,156,.15); border:1px solid #00ff9c;color:#00ff9c;}
+  .badge.payment-pending{background:rgba(255,174,0,.15); border:1px solid #ffae00;color:#ffae00;}
+  .badge.payment-refunded{background:rgba(0,240,255,.15);border:1px solid #00f0ff;color:#00f0ff;}
+  .cancel-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;background:rgba(255,59,92,.1);border:1px solid #ff3b5c;color:#ff3b5c;border-radius:50px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .3s;}
+  .cancel-btn:hover{background:rgba(255,59,92,.2);transform:scale(1.05);}
+  .no-action{color:rgba(255,255,255,.3);font-size:1.2rem;}
+  .empty-dashboard{text-align:center;padding:80px 20px;background:rgba(20,20,24,.5);backdrop-filter:blur(15px);border-radius:30px;border:1px solid rgba(0,240,255,.1);}
+  .empty-dashboard i{font-size:4rem;color:#00f0ff;margin-bottom:20px;opacity:.5;display:block;}
+  .empty-dashboard h3{font-size:1.8rem;margin-bottom:10px;}
+  .empty-dashboard p{color:rgba(255,255,255,.5);margin-bottom:30px;}
+  .browse-btn{display:inline-flex;align-items:center;gap:10px;padding:16px 40px;background:linear-gradient(135deg,#00f0ff,#00c8ff);color:#0f0f11;text-decoration:none;border-radius:50px;font-weight:600;transition:all .3s;box-shadow:0 0 30px rgba(0,240,255,.3);}
+  .browse-btn:hover{transform:translateY(-2px);}
+  @media(max-width:768px){
+    .dashboard-header{flex-direction:column;text-align:center;}
+    .glass-table{font-size:.85rem;}
+    .glass-table th,.glass-table td{padding:12px 8px;}
+  }
+</style>
+
+<script>
+function filterRows(status, btn) {
+  document.querySelectorAll('.booking-row').forEach(row => {
+    row.style.display = (status === 'all' || row.dataset.status === status) ? '' : 'none';
+  });
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+{% endblock %}

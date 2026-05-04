@@ -1,0 +1,275 @@
+<!-- package_list.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="packages-header">
+    <h1>Repair Packages</h1>
+    <p>Choose the perfect plan for your device</p>
+</div>
+
+{% if packages %}
+    <div class="packages-grid">
+        {% for package in packages %}
+            <div class="package-card">
+                {% if forloop.first %}
+                <div class="package-badge">POPULAR</div>
+                {% endif %}
+                
+                <div class="package-icon">
+                    {% if package.device_type == 'Mobile' %}<i class="fas fa-mobile-alt"></i>{% elif package.device_type == 'Laptop' %}<i class="fas fa-laptop"></i>{% else %}<i class="fas fa-tablet-alt"></i>{% endif %}
+                </div>
+                
+                <h2 class="package-name">{{ package.name }}</h2>
+                <div class="package-device">{{ package.device_type }}</div>
+                
+                <div class="package-price">₹{{ package.price }}</div>
+                
+                <div class="package-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-clock"></i>
+                        <span>{{ package.estimated_days }} days</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Warranty</span>
+                    </div>
+                </div>
+                
+                <p class="package-description">{{ package.description }}</p>
+                
+                {% if user.is_authenticated %}
+                    <a href="{% url 'book_package' package.id %}" class="package-btn">
+                        <i class="fas fa-calendar-check"></i> Book Now
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="package-btn-secondary">
+                        <i class="fas fa-sign-in-alt"></i> Login to Book
+                    </a>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <i class="fas fa-tools"></i>
+        <h3>No Packages Available</h3>
+        <p>We're currently updating our repair packages. Please check back soon!</p>
+    </div>
+{% endif %}
+
+<style>
+    .packages-header {
+        text-align: center;
+        margin-bottom: 60px;
+    }
+
+    .packages-header h1 {
+        font-size: 3rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #ffffff 0%, rgba(255, 255, 255, 0.9) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 15px;
+    }
+
+    .packages-header p {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 1.2rem;
+    }
+
+    .packages-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 30px;
+        margin: 40px 0;
+    }
+
+    .package-card {
+        background: rgba(20, 20, 24, 0.5);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 1px solid rgba(0, 240, 255, 0.15);
+        border-radius: 30px;
+        padding: 40px 30px;
+        position: relative;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        overflow: hidden;
+    }
+
+    .package-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #00f0ff, transparent);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .package-card:hover {
+        transform: translateY(-10px);
+        border-color: rgba(0, 240, 255, 0.3);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 240, 255, 0.2), 0 0 40px rgba(0, 240, 255, 0.2);
+    }
+
+    .package-card:hover::after {
+        opacity: 1;
+    }
+
+    .package-badge {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(0, 240, 255, 0.2);
+        border: 1px solid #00f0ff;
+        color: #00f0ff;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+    }
+
+    .package-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(0, 240, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 25px;
+        font-size: 2.5rem;
+        color: #00f0ff;
+        box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .package-card:hover .package-icon {
+        transform: scale(1.1);
+        box-shadow: 0 0 50px rgba(0, 240, 255, 0.4);
+    }
+
+    .package-name {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: #ffffff;
+    }
+
+    .package-device {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 1rem;
+        margin-bottom: 20px;
+    }
+
+    .package-price {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #00f0ff;
+        text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        margin-bottom: 20px;
+    }
+
+    .package-meta {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.95rem;
+    }
+
+    .meta-item i {
+        color: #00f0ff;
+    }
+
+    .package-description {
+        color: rgba(255, 255, 255, 0.6);
+        line-height: 1.7;
+        margin-bottom: 30px;
+        font-size: 0.95rem;
+    }
+
+    .package-btn {
+        display: block;
+        text-align: center;
+        padding: 16px;
+        background: linear-gradient(135deg, #00f0ff 0%, #00c8ff 100%);
+        color: #0f0f11;
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 0 30px rgba(0, 240, 255, 0.3);
+    }
+
+    .package-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 50px rgba(0, 240, 255, 0.5);
+    }
+
+    .package-btn-secondary {
+        display: block;
+        text-align: center;
+        padding: 16px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(0, 240, 255, 0.3);
+        color: #ffffff;
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .package-btn-secondary:hover {
+        background: rgba(0, 240, 255, 0.1);
+        border-color: #00f0ff;
+        transform: translateY(-2px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: rgba(20, 20, 24, 0.5);
+        backdrop-filter: blur(15px);
+        border-radius: 30px;
+        border: 1px solid rgba(0, 240, 255, 0.1);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #00f0ff;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        font-size: 1.8rem;
+        margin-bottom: 10px;
+        color: #ffffff;
+    }
+
+    .empty-state p {
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    @media (max-width: 768px) {
+        .packages-header h1 {
+            font-size: 2.2rem;
+        }
+        
+        .package-card {
+            padding: 30px 20px;
+        }
+    }
+</style>
+{% endblock %}

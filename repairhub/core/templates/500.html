@@ -1,0 +1,27 @@
+<!-- 500.html - No template tags that require DB access (500 means server is broken) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Error · RepairHub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0f0f11; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+        .error-code { font-size: 8rem; font-weight: 800; background: linear-gradient(135deg,#ff3b5c,#ff6b6b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; margin-bottom: 20px; opacity: 0.7; }
+        h1 { font-size: 2rem; margin-bottom: 15px; }
+        p { color: rgba(255,255,255,0.5); margin-bottom: 40px; font-size: 1.1rem; }
+        a { display: inline-flex; align-items: center; gap: 8px; padding: 14px 32px; background: linear-gradient(135deg,#00f0ff,#00c8ff); color: #0f0f11; text-decoration: none; border-radius: 50px; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 0 30px rgba(0,240,255,0.3); }
+        a:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(0,240,255,0.5); }
+    </style>
+</head>
+<body>
+    <div>
+        <div class="error-code">500</div>
+        <h1>Something Went Wrong</h1>
+        <p>We're having some trouble on our end. Please try again in a moment.</p>
+        <a href="/">&#8592; Back to Home</a>
+    </div>
+</body>
+</html>

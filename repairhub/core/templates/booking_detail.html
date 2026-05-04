@@ -1,0 +1,334 @@
+<!-- booking_detail.html -->
+{% extends 'base.html' %}
+{% block title %}Booking #{{ booking.id }} · RepairHub{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="detail-card">
+        <div class="detail-header">
+            <i class="fas fa-file-invoice"></i>
+            <h2>Booking #{{ booking.id }}</h2>
+            {% if booking.status == 'Pending' %}
+                <span class="detail-badge pending">{{ booking.status }}</span>
+            {% elif booking.status == 'Pickup Scheduled' %}
+                <span class="detail-badge scheduled">{{ booking.status }}</span>
+            {% elif booking.status == 'In Progress' %}
+                <span class="detail-badge progress">{{ booking.status }}</span>
+            {% elif booking.status == 'Completed' %}
+                <span class="detail-badge completed">{{ booking.status }}</span>
+            {% elif booking.status == 'Cancelled' %}
+                <span class="detail-badge cancelled">{{ booking.status }}</span>
+            {% endif %}
+        </div>
+
+        <div class="detail-grid">
+            <div class="detail-section">
+                <h3><i class="fas fa-box"></i> Package Information</h3>
+                <div class="detail-item">
+                    <span class="detail-label">Package Name</span>
+                    <span class="detail-value">{{ booking.package.name }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Device Type</span>
+                    <span class="detail-value">{{ booking.package.device_type }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Device Model</span>
+                    <span class="detail-value">{{ booking.device_model }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Price</span>
+                    <span class="detail-value price">₹{{ booking.package.price }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Payment</span>
+                    <span class="detail-value">{{ booking.payment_status }}</span>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h3><i class="fas fa-clock"></i> Schedule</h3>
+                <div class="detail-item">
+                    <span class="detail-label">Booked On</span>
+                    <span class="detail-value">{{ booking.created_at|date:"F d, Y H:i" }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Last Updated</span>
+                    <span class="detail-value">{{ booking.updated_at|date:"F d, Y H:i" }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Preferred Date</span>
+                    <span class="detail-value">{{ booking.preferred_date|date:"F d, Y" }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Est. Days</span>
+                    <span class="detail-value">{{ booking.package.estimated_days }} days</span>
+                </div>
+                {% if booking.phone_number %}
+                <div class="detail-item">
+                    <span class="detail-label">Contact</span>
+                    <span class="detail-value">{{ booking.phone_number }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="detail-section full-width">
+            <h3><i class="fas fa-exclamation-triangle"></i> Issue Description</h3>
+            <div class="detail-content">{{ booking.issue_description }}</div>
+        </div>
+
+        <div class="detail-section full-width">
+            <h3><i class="fas fa-map-marker-alt"></i> Pickup Address</h3>
+            <div class="detail-content">{{ booking.address }}</div>
+        </div>
+
+        <div class="detail-timeline">
+            <h3><i class="fas fa-chart-line"></i> Progress Timeline</h3>
+            <div class="timeline-steps">
+                <div class="timeline-step completed">
+                    <div class="step-icon"><i class="fas fa-check"></i></div>
+                    <div class="step-content">
+                        <span class="step-title">Booking Confirmed</span>
+                        <span class="step-date">{{ booking.created_at|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+                <div class="timeline-step {% if booking.status != 'Pending' and booking.status != 'Cancelled' %}completed{% endif %}">
+                    <div class="step-icon"><i class="fas fa-truck"></i></div>
+                    <div class="step-content">
+                        <span class="step-title">Pickup Scheduled</span>
+                        <span class="step-date">{% if booking.status != 'Pending' and booking.status != 'Cancelled' %}{{ booking.preferred_date|date:"M d, Y" }}{% else %}Pending{% endif %}</span>
+                    </div>
+                </div>
+                <div class="timeline-step {% if booking.status == 'In Progress' or booking.status == 'Completed' %}completed{% endif %}">
+                    <div class="step-icon"><i class="fas fa-tools"></i></div>
+                    <div class="step-content">
+                        <span class="step-title">Repair in Progress</span>
+                        <span class="step-date">{% if booking.status == 'In Progress' or booking.status == 'Completed' %}Active{% else %}Pending{% endif %}</span>
+                    </div>
+                </div>
+                <div class="timeline-step {% if booking.status == 'Completed' %}completed{% endif %}">
+                    <div class="step-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="step-content">
+                        <span class="step-title">Repair Completed</span>
+                        <span class="step-date">{% if booking.status == 'Completed' %}Done{% else %}Pending{% endif %}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-actions">
+            <a href="{% url 'dashboard' %}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            {% if booking.status == 'Pending' %}
+            <!-- FIX: Cancel is a POST form, not a GET link -->
+            <form method="POST" action="{% url 'cancel_booking' booking.id %}"
+                  onsubmit="return confirm('Are you sure you want to cancel this booking?');"
+                  style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="cancel-btn">
+                    <i class="fas fa-ban"></i> Cancel Booking
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .detail-container { max-width: 1000px; margin: 0 auto; padding: 20px 0 60px; }
+
+    .detail-card {
+        background: rgba(20,20,24,0.7);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(0,240,255,0.2);
+        border-radius: 30px;
+        padding: 40px;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        animation: detailFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes detailFadeIn {
+        from { opacity: 0; transform: translateY(30px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .detail-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+    }
+
+    .detail-header i { font-size: 2.5rem; background: linear-gradient(135deg,#00f0ff,#00c8ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .detail-header h2 { font-size: 2rem; font-weight: 700; color: #ffffff; margin-right: auto; }
+
+    .detail-badge {
+        padding: 8px 25px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .detail-badge.pending   { background: rgba(255,174,0,0.15);  border: 1px solid #ffae00; color: #ffae00; }
+    .detail-badge.scheduled { background: rgba(0,240,255,0.15);  border: 1px solid #00f0ff; color: #00f0ff; }
+    .detail-badge.progress  { background: rgba(128,0,255,0.15);  border: 1px solid #8000ff; color: #b380ff; }
+    .detail-badge.completed { background: rgba(0,255,156,0.15);  border: 1px solid #00ff9c; color: #00ff9c; }
+    .detail-badge.cancelled { background: rgba(255,59,92,0.15);  border: 1px solid #ff3b5c; color: #ff3b5c; }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        margin-bottom: 25px;
+    }
+
+    .detail-section {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(0,240,255,0.1);
+        border-radius: 20px;
+        padding: 25px;
+        transition: all 0.3s ease;
+    }
+
+    .detail-section:hover { border-color: rgba(0,240,255,0.2); box-shadow: 0 0 30px rgba(0,240,255,0.1); }
+    .detail-section.full-width { margin-top: 25px; }
+    .detail-section h3 { color: #00f0ff; font-size: 1.2rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .detail-item:last-child { border-bottom: none; }
+    .detail-label { color: rgba(255,255,255,0.5); font-size: 0.95rem; }
+    .detail-value { color: #ffffff; font-weight: 500; }
+    .detail-value.price { color: #00f0ff; font-size: 1.2rem; font-weight: 700; }
+
+    .detail-content {
+        background: rgba(0,0,0,0.2);
+        border-radius: 15px;
+        padding: 20px;
+        color: rgba(255,255,255,0.9);
+        line-height: 1.8;
+        border: 1px solid rgba(0,240,255,0.1);
+    }
+
+    .detail-timeline {
+        margin: 40px 0 30px;
+        padding: 30px;
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(0,240,255,0.1);
+        border-radius: 20px;
+    }
+
+    .detail-timeline h3 { color: #00f0ff; font-size: 1.2rem; margin-bottom: 30px; display: flex; align-items: center; gap: 10px; }
+
+    .timeline-steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .timeline-steps::before {
+        content: '';
+        position: absolute;
+        top: 20px; left: 0; right: 0;
+        height: 2px;
+        background: rgba(0,240,255,0.1);
+        z-index: 1;
+    }
+
+    .timeline-step {
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        min-width: 120px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 10px;
+    }
+
+    .step-icon {
+        width: 40px; height: 40px;
+        background: rgba(20,20,24,0.9);
+        border: 2px solid rgba(0,240,255,0.3);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        color: rgba(255,255,255,0.5);
+    }
+
+    .timeline-step.completed .step-icon {
+        background: #00f0ff;
+        border-color: #00f0ff;
+        color: #0f0f11;
+        box-shadow: 0 0 30px rgba(0,240,255,0.5);
+    }
+
+    .step-title { color: #ffffff; font-weight: 600; font-size: 0.95rem; }
+    .step-date  { color: rgba(255,255,255,0.4); font-size: 0.8rem; }
+    .timeline-step.completed .step-title { color: #00f0ff; }
+
+    .detail-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 40px;
+        flex-wrap: wrap;
+    }
+
+    .back-btn {
+        padding: 14px 35px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(0,240,255,0.3);
+        color: #ffffff;
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .back-btn:hover { background: rgba(0,240,255,0.1); border-color: #00f0ff; transform: translateY(-2px); }
+
+    .cancel-btn {
+        padding: 14px 35px;
+        background: rgba(255,59,92,0.1);
+        border: 1px solid #ff3b5c;
+        color: #ff3b5c;
+        border-radius: 50px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .cancel-btn:hover { background: rgba(255,59,92,0.2); transform: translateY(-2px); box-shadow: 0 0 30px rgba(255,59,92,0.3); }
+
+    @media (max-width: 768px) {
+        .detail-card { padding: 25px; }
+        .detail-header { flex-direction: column; text-align: center; }
+        .detail-header h2 { margin-right: 0; }
+        .timeline-steps { flex-direction: column; align-items: flex-start; }
+        .timeline-steps::before { display: none; }
+        .timeline-step { flex-direction: row; width: 100%; text-align: left; }
+    }
+</style>
+{% endblock %}

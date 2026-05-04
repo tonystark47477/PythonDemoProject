@@ -1,0 +1,293 @@
+<!-- book_package.html -->
+{% extends 'base.html' %}
+{% block title %}Book {{ package.name }} · RepairHub{% endblock %}
+
+{% block content %}
+<div class="booking-container">
+    <div class="booking-grid">
+
+        <!-- Left: Package summary -->
+        <div class="package-info-card">
+            <div class="info-header">
+                <i class="fas fa-info-circle"></i>
+                <h2>Package Summary</h2>
+            </div>
+
+            <div class="package-summary">
+                <div class="summary-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3>{{ package.name }}</h3>
+
+                <div class="summary-details">
+                    <div class="summary-row">
+                        <span><i class="fas fa-mobile-alt"></i> Device Type</span>
+                        <strong>{{ package.device_type }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span><i class="fas fa-tag"></i> Price</span>
+                        <strong class="price">₹{{ package.price }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span><i class="fas fa-clock"></i> Est. Time</span>
+                        <strong>{{ package.estimated_days }} days</strong>
+                    </div>
+                </div>
+
+                <div class="package-description">
+                    <p>{{ package.description }}</p>
+                </div>
+
+                <div class="includes-section">
+                    <h4><i class="fas fa-check-circle"></i> What's Included</h4>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Professional diagnosis</li>
+                        <li><i class="fas fa-check"></i> Genuine parts</li>
+                        <li><i class="fas fa-check"></i> 180-day warranty</li>
+                        <li><i class="fas fa-check"></i> Free pickup &amp; delivery</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Booking form -->
+        <div class="booking-form-card">
+            <div class="form-header">
+                <i class="fas fa-calendar-plus"></i>
+                <h2>Booking Details</h2>
+                <p>Fill in the information below</p>
+            </div>
+
+            <form method="POST" class="booking-form">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="device_model">
+                        <i class="fas fa-mobile-alt"></i>
+                        Device Model <span class="required">*</span>
+                    </label>
+                    <input type="text" id="device_model" name="device_model"
+                           placeholder="e.g., iPhone 14 Pro, Samsung S23, Dell XPS 15" required>
+                    <small>Enter the exact model name or number</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="issue_description">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Issue Description <span class="required">*</span>
+                    </label>
+                    <textarea id="issue_description" name="issue_description"
+                              rows="4" placeholder="Describe the issue in detail..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Pickup Address <span class="required">*</span>
+                    </label>
+                    <textarea id="address" name="address" rows="3"
+                              placeholder="Street address, city, pincode" required></textarea>
+                </div>
+
+                <!-- FIX: Added phone_number field — required for pickup coordination -->
+                <div class="form-group">
+                    <label for="phone_number">
+                        <i class="fas fa-phone"></i>
+                        Phone Number
+                    </label>
+                    <input type="tel" id="phone_number" name="phone_number"
+                           placeholder="e.g., +91 98765 43210"
+                           pattern="[0-9+\-\s]{7,15}">
+                    <small>We'll call you to confirm the pickup time</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="preferred_date">
+                        <i class="fas fa-calendar-alt"></i>
+                        Preferred Pickup Date <span class="required">*</span>
+                    </label>
+                    <!-- FIX: min/max dates now come from the view context, not hardcoded -->
+                    <input type="date" id="preferred_date" name="preferred_date" required
+                           min="{{ min_date|date:'Y-m-d' }}"
+                           max="{{ max_date|date:'Y-m-d' }}">
+                    <small>Select a date between tomorrow and 30 days from now</small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-check-circle"></i>
+                        Confirm Booking
+                    </button>
+                    <a href="{% url 'package_list' %}" class="cancel-link">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .booking-container { max-width: 1200px; margin: 0 auto; padding: 20px 0 60px; }
+
+    .booking-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 30px;
+        align-items: start;
+    }
+
+    .package-info-card,
+    .booking-form-card {
+        background: rgba(20,20,24,0.7);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(0,240,255,0.2);
+        border-radius: 30px;
+        padding: 30px;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+    }
+
+    .package-info-card {
+        position: sticky;
+        top: 100px;
+        animation: slideInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .booking-form-card { animation: slideInRight 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    @keyframes slideInLeft  { from { opacity:0; transform: translateX(-30px); } to { opacity:1; transform: translateX(0); } }
+    @keyframes slideInRight { from { opacity:0; transform: translateX(30px);  } to { opacity:1; transform: translateX(0); } }
+
+    .info-header, .form-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(0,240,255,0.2);
+    }
+
+    .info-header i, .form-header i { font-size: 1.8rem; background: linear-gradient(135deg,#00f0ff,#00c8ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .info-header h2, .form-header h2 { font-size: 1.5rem; font-weight: 700; }
+    .form-header p { color: rgba(255,255,255,0.5); font-size: 0.9rem; margin-left: auto; }
+
+    .package-summary { text-align: center; }
+
+    .summary-icon {
+        width: 100px; height: 100px;
+        background: rgba(0,240,255,0.1);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 3rem;
+        color: #00f0ff;
+        box-shadow: 0 0 40px rgba(0,240,255,0.2);
+    }
+
+    .package-summary h3 { font-size: 2rem; font-weight: 700; margin-bottom: 25px; }
+
+    .summary-details { background: rgba(0,0,0,0.3); border-radius: 20px; padding: 20px; margin-bottom: 25px; }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row span { color: rgba(255,255,255,0.6); display: flex; align-items: center; gap: 8px; }
+    .summary-row span i { color: #00f0ff; width: 20px; }
+    .summary-row strong { color: #ffffff; font-size: 1.1rem; }
+    .summary-row strong.price { color: #00f0ff; font-size: 1.3rem; }
+
+    .package-description { background: rgba(0,240,255,0.05); border: 1px solid rgba(0,240,255,0.1); border-radius: 15px; padding: 20px; margin-bottom: 25px; text-align: left; }
+    .package-description p { color: rgba(255,255,255,0.8); line-height: 1.7; }
+
+    .includes-section { text-align: left; }
+    .includes-section h4 { color: #00f0ff; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+    .includes-section ul { list-style: none; padding: 0; }
+    .includes-section li { color: rgba(255,255,255,0.7); padding: 8px 0; display: flex; align-items: center; gap: 10px; }
+    .includes-section li i { color: #00ff9c; }
+
+    .booking-form { display: flex; flex-direction: column; gap: 25px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+
+    .form-group label { color: rgba(255,255,255,0.8); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+    .form-group label i { color: #00f0ff; width: 20px; }
+    .required { color: #ff3b5c; margin-left: 4px; }
+
+    .form-group input,
+    .form-group textarea {
+        background: rgba(0,0,0,0.3);
+        border: 1px solid rgba(0,240,255,0.2);
+        border-radius: 15px;
+        padding: 14px 18px;
+        color: #ffffff;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #00f0ff;
+        box-shadow: 0 0 0 4px rgba(0,240,255,0.1), 0 0 20px rgba(0,240,255,0.2);
+        background: rgba(0,240,255,0.05);
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: rgba(255,255,255,0.2); }
+
+    .form-group small { color: rgba(255,255,255,0.4); font-size: 0.8rem; margin-top: 4px; }
+
+    .form-actions { display: flex; gap: 15px; margin-top: 15px; }
+
+    .submit-btn {
+        flex: 2;
+        padding: 16px;
+        background: linear-gradient(135deg, #00f0ff 0%, #00c8ff 100%);
+        color: #0f0f11;
+        border: none;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        transition: all 0.3s ease;
+        box-shadow: 0 0 30px rgba(0,240,255,0.3);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(0,240,255,0.5); }
+
+    .cancel-link {
+        flex: 1;
+        padding: 16px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: #ffffff;
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 600;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .cancel-link:hover { background: rgba(255,59,92,0.1); border-color: #ff3b5c; color: #ff3b5c; }
+
+    @media (max-width: 968px) {
+        .booking-grid { grid-template-columns: 1fr; }
+        .package-info-card { position: static; }
+    }
+
+    @media (max-width: 480px) {
+        .form-actions { flex-direction: column; }
+        .package-info-card, .booking-form-card { padding: 20px; }
+    }
+</style>
+{% endblock %}

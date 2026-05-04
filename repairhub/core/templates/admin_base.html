@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin · RepairHub{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Inter',sans-serif;background:#0c0c0f;color:#fff;min-height:100vh;display:flex;}
+
+    /* ── Sidebar ── */
+    .sidebar{
+      width:256px;background:#06060d;
+      border-right:1px solid rgba(255,255,255,.06);
+      height:100vh;position:fixed;top:0;left:0;
+      display:flex;flex-direction:column;z-index:200;
+      transition:transform .3s ease;
+    }
+    .sb-logo{
+      padding:24px 20px 18px;
+      border-bottom:1px solid rgba(255,255,255,.05);
+    }
+    .sb-logo a{
+      font-weight:800;font-size:1.35rem;
+      background:linear-gradient(135deg,#00f0ff,#00c8ff);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      text-decoration:none;display:block;
+    }
+    .sb-logo span{
+      display:block;font-size:.68rem;color:rgba(255,255,255,.25);
+      text-transform:uppercase;letter-spacing:2px;margin-top:3px;
+    }
+    .sb-nav{flex:1;padding:12px 10px;overflow-y:auto;}
+    .sb-section{
+      font-size:.65rem;color:rgba(255,255,255,.2);
+      text-transform:uppercase;letter-spacing:1.5px;
+      padding:10px 10px 5px;margin-top:4px;
+    }
+    .sb-item{
+      display:flex;align-items:center;gap:11px;
+      padding:10px 12px;border-radius:10px;
+      color:rgba(255,255,255,.45);text-decoration:none;
+      font-size:.88rem;font-weight:500;
+      transition:all .18s;margin-bottom:2px;
+      position:relative;
+    }
+    .sb-item i{width:17px;text-align:center;font-size:.85rem;flex-shrink:0;}
+    .sb-item:hover{background:rgba(255,255,255,.06);color:#fff;}
+    .sb-item.active{
+      background:rgba(0,240,255,.1);color:#00f0ff;
+      border:1px solid rgba(0,240,255,.18);
+    }
+    .sb-item.active i{color:#00f0ff;}
+    .sb-badge{
+      margin-left:auto;background:rgba(255,174,0,.2);
+      color:#ffae00;border:1px solid rgba(255,174,0,.3);
+      border-radius:20px;padding:1px 8px;font-size:.7rem;font-weight:700;
+    }
+    .sb-divider{height:1px;background:rgba(255,255,255,.05);margin:10px 10px;}
+    .sb-bottom{
+      padding:10px 10px 18px;
+      border-top:1px solid rgba(255,255,255,.05);
+    }
+    .sb-user{
+      display:flex;align-items:center;gap:10px;
+      padding:10px 12px;background:rgba(255,255,255,.04);
+      border-radius:10px;margin-bottom:8px;
+    }
+    .sb-avatar{
+      width:30px;height:30px;
+      background:linear-gradient(135deg,#00f0ff,#00c8ff);
+      border-radius:50%;display:flex;align-items:center;
+      justify-content:center;font-weight:700;font-size:.8rem;
+      color:#0f0f11;flex-shrink:0;
+    }
+    .sb-user-info strong{display:block;font-size:.82rem;color:#fff;}
+    .sb-user-info span{font-size:.7rem;color:rgba(255,255,255,.3);}
+    .sb-logout{
+      display:flex;align-items:center;gap:11px;
+      padding:9px 12px;border-radius:10px;
+      color:rgba(255,59,92,.6);font-size:.85rem;font-weight:500;
+      transition:all .18s;background:none;border:none;
+      width:100%;cursor:pointer;font-family:'Inter',sans-serif;
+    }
+    .sb-logout:hover{background:rgba(255,59,92,.08);color:#ff3b5c;}
+
+    /* ── Main ── */
+    .main{margin-left:256px;flex:1;min-height:100vh;display:flex;flex-direction:column;}
+    .topbar{
+      padding:14px 28px;background:rgba(6,6,13,.9);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(255,255,255,.05);
+      display:flex;align-items:center;justify-content:space-between;
+      position:sticky;top:0;z-index:100;
+    }
+    .topbar-left{display:flex;align-items:center;gap:12px;}
+    .hamburger{display:none;background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer;padding:6px;}
+    .pg-title{font-size:1.05rem;font-weight:600;}
+    .pg-sub{font-size:.75rem;color:rgba(255,255,255,.3);margin-top:1px;}
+    .topbar-right{display:flex;align-items:center;gap:10px;}
+    .view-site{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:6px 14px;border-radius:20px;
+      background:rgba(0,240,255,.07);border:1px solid rgba(0,240,255,.18);
+      color:#00f0ff;font-size:.8rem;font-weight:500;text-decoration:none;
+      transition:all .18s;
+    }
+    .view-site:hover{background:rgba(0,240,255,.14);}
+
+    /* ── Messages ── */
+    .msgs{padding:14px 28px 0;}
+    .msg{
+      padding:11px 18px;border-radius:10px;
+      margin-bottom:8px;display:flex;align-items:center;
+      justify-content:space-between;gap:12px;
+      font-size:.87rem;font-weight:500;
+      animation:slideMsg .35s ease;
+    }
+    @keyframes slideMsg{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+    .msg-left{display:flex;align-items:center;gap:9px;}
+    .msg.error  {background:rgba(255,59,92,.1); border-left:3px solid #ff3b5c;}
+    .msg.success{background:rgba(0,255,156,.1); border-left:3px solid #00ff9c;}
+    .msg.info   {background:rgba(0,240,255,.1); border-left:3px solid #00f0ff;}
+    .msg.warning{background:rgba(255,174,0,.1); border-left:3px solid #ffae00;}
+    .msg-close{background:none;border:none;color:rgba(255,255,255,.3);cursor:pointer;font-size:.85rem;padding:0;}
+    .msg-close:hover{color:#fff;}
+
+    /* ── Content ── */
+    .a-content{padding:24px 28px;flex:1;}
+
+    /* ── Common components ── */
+    .a-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:22px;transition:border-color .2s;}
+    .a-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.06);}
+    .a-card-title{font-size:.97rem;font-weight:600;display:flex;align-items:center;gap:8px;}
+    .a-card-title i{color:#00f0ff;}
+
+    .btn{padding:9px 18px;border-radius:9px;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .2s;border:none;text-decoration:none;}
+    .btn:disabled{opacity:.5;cursor:not-allowed;}
+    .btn-primary{background:linear-gradient(135deg,#00f0ff,#00c8ff);color:#0f0f11;box-shadow:0 0 18px rgba(0,240,255,.18);}
+    .btn-primary:hover{box-shadow:0 0 28px rgba(0,240,255,.35);transform:translateY(-1px);}
+    .btn-danger{background:rgba(255,59,92,.1);border:1px solid rgba(255,59,92,.3);color:#ff3b5c;}
+    .btn-danger:hover{background:rgba(255,59,92,.2);border-color:#ff3b5c;}
+    .btn-ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.7);}
+    .btn-ghost:hover{background:rgba(255,255,255,.1);color:#fff;}
+    .btn-sm{padding:6px 12px;font-size:.78rem;}
+
+    .a-table-wrap{overflow-x:auto;border-radius:12px;}
+    .a-table{width:100%;border-collapse:collapse;min-width:640px;}
+    .a-table th{text-align:left;padding:11px 14px;background:rgba(0,240,255,.04);color:rgba(0,240,255,.75);font-size:.73rem;font-weight:600;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid rgba(0,240,255,.1);white-space:nowrap;}
+    .a-table td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04);font-size:.86rem;vertical-align:middle;}
+    .a-table tr:last-child td{border-bottom:none;}
+    .a-table tbody tr{transition:background .15s;}
+    .a-table tbody tr:hover{background:rgba(255,255,255,.03);}
+
+    .s-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:.73rem;font-weight:600;white-space:nowrap;}
+    .s-pending  {background:rgba(255,174,0,.12); border:1px solid rgba(255,174,0,.25); color:#ffae00;}
+    .s-progress {background:rgba(179,128,255,.12);border:1px solid rgba(179,128,255,.25);color:#b380ff;}
+    .s-completed{background:rgba(0,255,156,.12); border:1px solid rgba(0,255,156,.25); color:#00ff9c;}
+    .s-cancelled{background:rgba(255,59,92,.12); border:1px solid rgba(255,59,92,.25); color:#ff3b5c;}
+    .s-scheduled{background:rgba(0,240,255,.12); border:1px solid rgba(0,240,255,.25); color:#00f0ff;}
+    .s-paid     {background:rgba(0,255,156,.12); border:1px solid rgba(0,255,156,.25); color:#00ff9c;}
+    .s-unpaid   {background:rgba(255,174,0,.12); border:1px solid rgba(255,174,0,.25); color:#ffae00;}
+    .s-refunded {background:rgba(0,240,255,.12); border:1px solid rgba(0,240,255,.25); color:#00f0ff;}
+
+    .a-input{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:9px 13px;color:#fff;font-family:'Inter',sans-serif;font-size:.88rem;transition:all .2s;width:100%;}
+    .a-input:focus{outline:none;border-color:#00f0ff;box-shadow:0 0 0 3px rgba(0,240,255,.08);}
+    .a-input::placeholder{color:rgba(255,255,255,.18);}
+    .a-label{font-size:.72rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.5px;font-weight:600;display:block;margin-bottom:5px;}
+
+    .pill{padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:600;display:inline-flex;align-items:center;gap:5px;}
+    .pill-cyan {background:rgba(0,240,255,.1); border:1px solid rgba(0,240,255,.22); color:#00f0ff;}
+    .pill-green{background:rgba(0,255,156,.1); border:1px solid rgba(0,255,156,.22); color:#00ff9c;}
+    .pill-amber{background:rgba(255,174,0,.1); border:1px solid rgba(255,174,0,.22); color:#ffae00;}
+    .pill-red  {background:rgba(255,59,92,.1); border:1px solid rgba(255,59,92,.22);  color:#ff3b5c;}
+    .pill-blue {background:rgba(55,138,221,.1);border:1px solid rgba(55,138,221,.22); color:#378ADD;}
+
+    .pg-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:14px;}
+    .pg-header h1{font-size:1.6rem;font-weight:700;}
+    .pg-header p{color:rgba(255,255,255,.38);font-size:.84rem;margin-top:3px;}
+
+    .id-badge{background:rgba(0,240,255,.09);color:#00f0ff;padding:2px 9px;border-radius:20px;font-size:.75rem;font-weight:700;}
+    .mini-avatar{width:28px;height:28px;background:linear-gradient(135deg,#00f0ff,#00c8ff);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.75rem;color:#0f0f11;flex-shrink:0;}
+    .user-cell{display:flex;align-items:center;gap:9px;}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+    .fu{animation:fadeUp .45s ease both;}
+    .fu-1{animation-delay:.05s;} .fu-2{animation-delay:.1s;} .fu-3{animation-delay:.15s;} .fu-4{animation-delay:.2s;}
+    .fu-5{animation-delay:.25s;} .fu-6{animation-delay:.3s;}
+
+    /* Mobile overlay */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:199;}
+    .overlay.open{display:block;}
+
+    @media(max-width:1024px){
+      .sidebar{transform:translateX(-100%);}
+      .sidebar.open{transform:translateX(0);}
+      .main{margin-left:0;}
+      .hamburger{display:block;}
+    }
+    @media(max-width:640px){
+      .a-content{padding:16px 14px;}
+      .topbar{padding:12px 14px;}
+      .msgs{padding:10px 14px 0;}
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <a href="{% url 'admin_dashboard' %}">RepairHub™</a>
+      <span>Admin Console</span>
+    </div>
+
+    <nav class="sb-nav">
+      {% with u=request.resolver_match.url_name %}
+      <div class="sb-section">Main</div>
+
+      <a href="{% url 'admin_dashboard' %}" class="sb-item {% if u == 'admin_dashboard' %}active{% endif %}">
+        <i class="fas fa-chart-pie"></i> Dashboard
+      </a>
+      <a href="{% url 'admin_bookings' %}" class="sb-item {% if u == 'admin_bookings' or u == 'admin_booking_detail' %}active{% endif %}">
+        <i class="fas fa-list-check"></i> Bookings
+        {% if nav_pending_count %}<span class="sb-badge">{{ nav_pending_count }}</span>{% endif %}
+      </a>
+      <a href="{% url 'admin_users' %}" class="sb-item {% if u == 'admin_users' %}active{% endif %}">
+        <i class="fas fa-users"></i> Users
+      </a>
+      <a href="{% url 'admin_packages' %}" class="sb-item {% if u == 'admin_packages' %}active{% endif %}">
+        <i class="fas fa-box-open"></i> Packages
+      </a>
+      {% endwith %}
+    </nav>
+
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-avatar">{{ request.user.username|make_list|first|upper }}</div>
+        <div class="sb-user-info">
+          <strong>{{ request.user.username }}</strong>
+          <span>Administrator</span>
+        </div>
+      </div>
+      <a href="{% url 'home' %}" class="sb-item"><i class="fas fa-arrow-left"></i> Back to Site</a>
+      <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="sb-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <div>
+          <div class="pg-title">{% block page_title %}Dashboard{% endblock %}</div>
+          <div class="pg-sub">{% block page_subtitle %}RepairHub Admin{% endblock %}</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a href="{% url 'home' %}" class="view-site" target="_blank">
+          <i class="fas fa-external-link-alt"></i> View Site
+        </a>
+      </div>
+    </header>
+
+    {% if messages %}
+    <div class="msgs">
+      {% for message in messages %}
+      <div class="msg {{ message.tags }}">
+        <div class="msg-left">
+          <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% elif message.tags == 'success' %}fa-check-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i>
+          {{ message }}
+        </div>
+        <button class="msg-close" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="a-content">{% block content %}{% endblock %}</main>
+  </div>
+
+  <script>
+    function toggleSidebar(){
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('open');
+    }
+    function closeSidebar(){
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('open');
+    }
+    // Only success/info auto-dismiss — errors stay
+    setTimeout(()=>{
+      document.querySelectorAll('.msg.success,.msg.info').forEach(el=>{
+        el.style.transition='opacity .5s';el.style.opacity='0';
+        setTimeout(()=>el.remove(),500);
+      });
+    },4000);
+    // Loading state on submit buttons
+    document.addEventListener('submit',function(e){
+      const btn=e.target.querySelector('button[type="submit"]:not(.no-load)');
+      if(btn&&!btn.disabled){
+        btn.disabled=true;
+        const orig=btn.innerHTML;
+        btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Saving...';
+        setTimeout(()=>{btn.disabled=false;btn.innerHTML=orig;},8000);
+      }
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,135 @@
+{% extends 'admin_base.html' %}
+{% block title %}Bookings · RepairHub Admin{% endblock %}
+{% block page_title %}Bookings{% endblock %}
+{% block page_subtitle %}Manage all repair bookings{% endblock %}
+
+{% block content %}
+<div class="pg-header fu">
+  <div><h1>All Bookings</h1><p>{{ total_count }} booking{{ total_count|pluralize }} found</p></div>
+</div>
+
+<!-- Filters -->
+<div class="a-card fu fu-1" style="margin-bottom:20px;">
+  <form method="GET" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+    <div style="flex:1;min-width:200px;">
+      <label class="a-label">Search</label>
+      <div style="position:relative;">
+        <i class="fas fa-search" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.25);font-size:.8rem;"></i>
+        <input type="text" name="q" value="{{ search }}" class="a-input" placeholder="Username, device, phone..." style="padding-left:32px;">
+      </div>
+    </div>
+    <div style="min-width:160px;">
+      <label class="a-label">Status</label>
+      <select name="status" class="a-input">
+        <option value="">All Statuses</option>
+        {% for val,label in status_choices %}
+        <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="min-width:140px;">
+      <label class="a-label">Device</label>
+      <select name="device" class="a-input">
+        <option value="">All Devices</option>
+        <option value="Mobile"  {% if device_filter == 'Mobile'  %}selected{% endif %}>Mobile</option>
+        <option value="Laptop"  {% if device_filter == 'Laptop'  %}selected{% endif %}>Laptop</option>
+        <option value="Tablet"  {% if device_filter == 'Tablet'  %}selected{% endif %}>Tablet</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Filter</button>
+    {% if search or status_filter or device_filter %}
+    <a href="{% url 'admin_bookings' %}" class="btn btn-ghost"><i class="fas fa-times"></i> Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Table -->
+<div class="a-card fu fu-2">
+  {% if bookings %}
+  <div class="a-table-wrap">
+    <table class="a-table">
+      <thead>
+        <tr><th>#</th><th>User</th><th>Package</th><th>Device</th><th>Phone</th><th>Date</th><th>Status</th><th>Payment</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td><span class="id-badge">#{{ b.id }}</span></td>
+          <td><div class="user-cell"><div class="mini-avatar">{{ b.user.username|make_list|first|upper }}</div>{{ b.user.username }}</div></td>
+          <td style="color:rgba(255,255,255,.65);">{{ b.package.name }}</td>
+          <td style="color:rgba(255,255,255,.5);">{{ b.device_model }}</td>
+          <td style="color:rgba(255,255,255,.45);">{{ b.phone_number|default:"—" }}</td>
+          <td style="color:rgba(255,255,255,.45);white-space:nowrap;">{{ b.preferred_date|date:"M d, Y" }}</td>
+          <td>
+            <form method="POST" action="{% url 'admin_update_booking' %}" class="no-loading">
+              {% csrf_token %}
+              <input type="hidden" name="booking_id" value="{{ b.id }}">
+              <input type="hidden" name="redirect_to" value="list">
+              <select name="new_status" class="a-input" style="padding:5px 8px;font-size:.78rem;width:auto;" onchange="this.form.submit()">
+                {% for val,label in status_choices %}
+                <option value="{{ val }}" {% if b.status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          </td>
+          <td>
+            <form method="POST" action="{% url 'admin_update_payment' %}" class="no-loading">
+              {% csrf_token %}
+              <input type="hidden" name="booking_id" value="{{ b.id }}">
+              <input type="hidden" name="redirect_to" value="list">
+              <select name="new_payment" class="a-input" style="padding:5px 8px;font-size:.78rem;width:auto;" onchange="this.form.submit()">
+                {% for val,label in payment_choices %}
+                <option value="{{ val }}" {% if b.payment_status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          </td>
+          <td><a href="{% url 'admin_booking_detail' b.id %}" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i> View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if bookings.has_other_pages %}
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px;flex-wrap:wrap;gap:10px;">
+    <span style="font-size:.82rem;color:rgba(255,255,255,.35);">
+      Page {{ bookings.number }} of {{ bookings.paginator.num_pages }} · {{ total_count }} total
+    </span>
+    <div style="display:flex;gap:6px;">
+      {% if bookings.has_previous %}
+      <a href="?q={{ search }}&status={{ status_filter }}&device={{ device_filter }}&page={{ bookings.previous_page_number }}" class="btn btn-ghost btn-sm"><i class="fas fa-chevron-left"></i></a>
+      {% endif %}
+      {% for i in bookings.paginator.page_range %}
+        {% if bookings.number == i %}
+        <span class="btn btn-primary btn-sm">{{ i }}</span>
+        {% elif i >= bookings.number|add:"-2" and i <= bookings.number|add:"2" %}
+        <a href="?q={{ search }}&status={{ status_filter }}&device={{ device_filter }}&page={{ i }}" class="btn btn-ghost btn-sm">{{ i }}</a>
+        {% endif %}
+      {% endfor %}
+      {% if bookings.has_next %}
+      <a href="?q={{ search }}&status={{ status_filter }}&device={{ device_filter }}&page={{ bookings.next_page_number }}" class="btn btn-ghost btn-sm"><i class="fas fa-chevron-right"></i></a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div style="text-align:center;padding:60px 20px;color:rgba(255,255,255,.25);">
+    <i class="fas fa-search" style="font-size:2.5rem;margin-bottom:14px;display:block;"></i>
+    <p style="font-size:1rem;">No bookings found{% if search %} for "{{ search }}"{% endif %}</p>
+    {% if search or status_filter %}<a href="{% url 'admin_bookings' %}" class="btn btn-ghost" style="margin-top:14px;">Clear Filters</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Prevent double-submission on auto-submit selects
+document.querySelectorAll('.no-loading').forEach(f=>{
+  f.addEventListener('submit',()=>{});
+});
+</script>
+{% endblock %}

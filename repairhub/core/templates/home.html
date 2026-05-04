@@ -1,0 +1,189 @@
+<!-- home.html -->
+{% extends 'base.html' %}
+{% block title %}RepairHub · Elite Gadget Repair{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">
+            Book Gadget Repairs<br>
+            <span class="gradient-text">in Minutes</span>
+        </h1>
+        <p class="hero-subtitle">
+            Professional repair services at your fingertips. Fast, reliable, and fully insured.
+            Join thousands of satisfied customers.
+        </p>
+        <div class="hero-cta">
+            <a href="{% url 'package_list' %}" class="btn-primary">
+                <i class="fas fa-bolt"></i> Book Now
+            </a>
+            <a href="#features" class="btn-secondary">
+                <i class="fas fa-play"></i> How It Works
+            </a>
+        </div>
+    </div>
+    <!-- FIX: Stats now use real counts from context, not hardcoded marketing copy -->
+    <div class="hero-stats">
+        <div class="stat-item">
+            <span class="stat-number">{{ total_completed|default:"0" }}+</span>
+            <span class="stat-label">Repairs Completed</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">{{ total_packages }}</span>
+            <span class="stat-label">Repair Packages</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">24h</span>
+            <span class="stat-label">Fast Turnaround</span>
+        </div>
+    </div>
+</div>
+
+<div id="features" class="features-grid">
+    <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+        <h3>Lightning Fast</h3>
+        <p>Most repairs completed within 24–48 hours. Express service available.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+        <h3>180-Day Warranty</h3>
+        <p>All repairs backed by our comprehensive warranty for peace of mind.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-wrench"></i></div>
+        <h3>Certified Experts</h3>
+        <p>Apple, Samsung, and Google certified technicians at your service.</p>
+    </div>
+</div>
+
+<style>
+    .hero-section { padding: 60px 0 40px; text-align: center; position: relative; }
+
+    .hero-title {
+        font-size: clamp(2.5rem, 8vw, 5rem);
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 24px;
+        letter-spacing: -0.02em;
+    }
+
+    .gradient-text {
+        background: linear-gradient(135deg, #00f0ff 0%, #00c8ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 40px rgba(0,240,255,0.3);
+    }
+
+    .hero-subtitle {
+        font-size: 1.2rem;
+        color: rgba(255,255,255,0.7);
+        max-width: 600px;
+        margin: 0 auto 40px;
+        line-height: 1.8;
+    }
+
+    .hero-cta {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-bottom: 60px;
+        flex-wrap: wrap;
+    }
+
+    .btn-primary, .btn-secondary {
+        padding: 16px 40px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #00f0ff, #00c8ff);
+        color: #0f0f11;
+        box-shadow: 0 0 30px rgba(0,240,255,0.3);
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(0,240,255,0.5); }
+
+    .btn-secondary {
+        background: rgba(255,255,255,0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0,240,255,0.3);
+        color: #ffffff;
+    }
+
+    .btn-secondary:hover { background: rgba(0,240,255,0.1); border-color: #00f0ff; transform: translateY(-2px); }
+
+    .hero-stats {
+        display: flex;
+        justify-content: center;
+        gap: 60px;
+        flex-wrap: wrap;
+        margin-top: 40px;
+    }
+
+    .stat-item { text-align: center; }
+    .stat-number { display: block; font-size: 2.5rem; font-weight: 700; background: linear-gradient(135deg, #ffffff, rgba(255,255,255,0.8)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat-label { color: rgba(255,255,255,0.5); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin: 80px 0 40px;
+    }
+
+    .feature-card {
+        background: rgba(255,255,255,0.03);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(0,240,255,0.1);
+        border-radius: 20px;
+        padding: 40px 30px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #00f0ff, transparent);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .feature-card:hover { transform: translateY(-10px) scale(1.02); border-color: rgba(0,240,255,0.3); box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(0,240,255,0.2); }
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+        width: 80px; height: 80px;
+        background: rgba(0,240,255,0.1);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 25px;
+        font-size: 2rem;
+        color: #00f0ff;
+        box-shadow: 0 0 30px rgba(0,240,255,0.2);
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover .feature-icon { transform: scale(1.1); box-shadow: 0 0 50px rgba(0,240,255,0.4); }
+    .feature-card h3 { font-size: 1.5rem; margin-bottom: 15px; }
+    .feature-card p { color: rgba(255,255,255,0.6); line-height: 1.7; }
+
+    @media (max-width: 768px) {
+        .hero-cta { flex-direction: column; align-items: center; }
+        .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+        .hero-stats { gap: 30px; }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends 'admin_base.html' %}
+{% block title %}Booking #{{ booking.id }} · RepairHub Admin{% endblock %}
+{% block page_title %}Booking #{{ booking.id }}{% endblock %}
+{% block page_subtitle %}Full booking details{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb + Header -->
+<div class="fu" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+  <div style="display:flex;align-items:center;gap:8px;font-size:.82rem;color:rgba(255,255,255,.35);">
+    <a href="{% url 'admin_bookings' %}" style="color:rgba(255,255,255,.4);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='#00f0ff'" onmouseout="this.style.color='rgba(255,255,255,.4)'"><i class="fas fa-list-check"></i> Bookings</a>
+    <i class="fas fa-chevron-right" style="font-size:.65rem;"></i>
+    <span style="color:#fff;">Booking #{{ booking.id }}</span>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    {% if booking.status == 'Pending' %}<span class="s-badge s-pending"><i class="fas fa-clock"></i> {{ booking.status }}</span>
+    {% elif booking.status == 'In Progress' %}<span class="s-badge s-progress"><i class="fas fa-spinner fa-spin"></i> {{ booking.status }}</span>
+    {% elif booking.status == 'Completed' %}<span class="s-badge s-completed"><i class="fas fa-check-circle"></i> {{ booking.status }}</span>
+    {% elif booking.status == 'Cancelled' %}<span class="s-badge s-cancelled"><i class="fas fa-times-circle"></i> {{ booking.status }}</span>
+    {% else %}<span class="s-badge s-scheduled">{{ booking.status }}</span>{% endif %}
+    {% if booking.payment_status == 'Paid' %}<span class="s-badge s-paid"><i class="fas fa-wallet"></i> Paid</span>
+    {% elif booking.payment_status == 'Refunded' %}<span class="s-badge s-refunded"><i class="fas fa-undo"></i> Refunded</span>
+    {% else %}<span class="s-badge s-unpaid"><i class="fas fa-hourglass-half"></i> {{ booking.payment_status }}</span>{% endif %}
+  </div>
+</div>
+
+<!-- Two column layout -->
+<div style="display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start;">
+
+  <!-- LEFT: Info -->
+  <div style="display:flex;flex-direction:column;gap:16px;">
+
+    <!-- Customer -->
+    <div class="a-card fu fu-1">
+      <div class="a-card-head"><div class="a-card-title"><i class="fas fa-user"></i> Customer</div></div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+        <div style="width:48px;height:48px;background:linear-gradient(135deg,#00f0ff,#00c8ff);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem;color:#0f0f11;flex-shrink:0;">{{ booking.user.username|make_list|first|upper }}</div>
+        <div><div style="font-weight:600;font-size:1rem;">{{ booking.user.username }}</div><div style="font-size:.82rem;color:rgba(255,255,255,.4);">{{ booking.user.email|default:"No email" }}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:12px;">
+          <div style="font-size:.7rem;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Phone</div>
+          <div style="font-size:.9rem;">{{ booking.phone_number|default:"Not provided" }}</div>
+        </div>
+        <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:12px;">
+          <div style="font-size:.7rem;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Booked On</div>
+          <div style="font-size:.9rem;">{{ booking.created_at|date:"M d, Y" }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking details -->
+    <div class="a-card fu fu-2">
+      <div class="a-card-head"><div class="a-card-title"><i class="fas fa-box"></i> Booking Details</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:12px;">
+          <div style="font-size:.7rem;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Package</div>
+          <div style="font-size:.9rem;font-weight:500;">{{ booking.package.name }}</div>
+        </div>
+        <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:12px;">
+          <div style="font-size:.7rem;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Device Type</div>
+          <div style="font-size:.9rem;">{{ booking.package.device_type }}</div>
+        </div>
+        <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:12px;">
+          <div style="font-size:.7rem;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Device Model</div>
+          <div style="font-size:.9rem;">{{ booking.device_model }}</div>
+        </div>
+        <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:12px;">
+          <div style="font-size:.7rem;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Preferred Date</div>
+          <div style="font-size:.9rem;">{{ booking.preferred_date|date:"M d, Y" }}</div>
+        </div>
+        <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:12px;">
+          <div style="font-size:.7rem;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Price</div>
+          <div style="font-size:.9rem;color:#00f0ff;font-weight:600;">₹{{ booking.package.price }}</div>
+        </div>
+        <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:12px;">
+          <div style="font-size:.7rem;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Est. Days</div>
+          <div style="font-size:.9rem;">{{ booking.package.estimated_days }} days</div>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:.7rem;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Issue Description</div>
+        <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:14px;font-size:.88rem;line-height:1.7;color:rgba(255,255,255,.8);">{{ booking.issue_description }}</div>
+      </div>
+      <div>
+        <div style="font-size:.7rem;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Pickup Address</div>
+        <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:14px;font-size:.88rem;line-height:1.7;color:rgba(255,255,255,.8);">{{ booking.address }}</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: Actions + Notes -->
+  <div style="display:flex;flex-direction:column;gap:16px;">
+
+    <!-- Update Status -->
+    <div class="a-card fu fu-1">
+      <div class="a-card-head"><div class="a-card-title"><i class="fas fa-arrows-rotate"></i> Update Status</div></div>
+      <form method="POST" action="{% url 'admin_update_booking' %}">
+        {% csrf_token %}
+        <input type="hidden" name="booking_id" value="{{ booking.id }}">
+        <input type="hidden" name="redirect_to" value="detail">
+        <label class="a-label">Booking Status</label>
+        <select name="new_status" class="a-input" style="margin-bottom:12px;">
+          {% for val,label in status_choices %}
+          <option value="{{ val }}" {% if booking.status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fas fa-check"></i> Save Status</button>
+      </form>
+    </div>
+
+    <!-- Update Payment -->
+    <div class="a-card fu fu-2">
+      <div class="a-card-head"><div class="a-card-title"><i class="fas fa-wallet"></i> Payment Status</div></div>
+      <form method="POST" action="{% url 'admin_update_payment' %}">
+        {% csrf_token %}
+        <input type="hidden" name="booking_id" value="{{ booking.id }}">
+        <input type="hidden" name="redirect_to" value="detail">
+        <label class="a-label">Payment Status</label>
+        <select name="new_payment" class="a-input" style="margin-bottom:12px;">
+          {% for val,label in payment_choices %}
+          <option value="{{ val }}" {% if booking.payment_status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fas fa-check"></i> Save Payment</button>
+      </form>
+    </div>
+
+    <!-- Notes -->
+    <div class="a-card fu fu-3">
+      <div class="a-card-head">
+        <div class="a-card-title"><i class="fas fa-note-sticky"></i> Admin Notes</div>
+        <span class="pill pill-cyan">{{ notes|length }}</span>
+      </div>
+      <form method="POST" action="{% url 'admin_add_note' booking.id %}" style="margin-bottom:14px;">
+        {% csrf_token %}
+        <label class="a-label">Add Note</label>
+        <textarea name="note" class="a-input" rows="3" placeholder="Add an internal note..." style="resize:vertical;margin-bottom:8px;"></textarea>
+        <button type="submit" class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;"><i class="fas fa-plus"></i> Add Note</button>
+      </form>
+      {% if notes %}
+      <div style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;">
+        {% for note in notes %}
+        <div style="background:rgba(0,0,0,.2);border-radius:10px;padding:12px;border-left:3px solid rgba(0,240,255,.3);">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:.75rem;font-weight:600;color:#00f0ff;">{{ note.author.username }}</span>
+            <span style="font-size:.72rem;color:rgba(255,255,255,.3);">{{ note.created_at|date:"M d, Y H:i" }}</span>
+          </div>
+          <p style="font-size:.84rem;color:rgba(255,255,255,.7);line-height:1.6;">{{ note.note }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="font-size:.82rem;color:rgba(255,255,255,.25);text-align:center;">No notes yet</p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

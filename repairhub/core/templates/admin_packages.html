@@ -1,0 +1,127 @@
+{% extends 'admin_base.html' %}
+{% block title %}Packages · RepairHub Admin{% endblock %}
+{% block page_title %}Packages{% endblock %}
+{% block page_subtitle %}Manage repair packages{% endblock %}
+
+{% block content %}
+<div class="pg-header fu">
+  <div><h1>Repair Packages</h1><p>{{ packages|length }} package{{ packages|length|pluralize }} available</p></div>
+</div>
+
+<!-- Package grid -->
+{% if packages %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:24px;">
+  {% for pkg in packages %}
+  <div class="a-card fu" style="animation-delay:{{ forloop.counter0 }}00ms;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:11px;">
+        <div style="width:42px;height:42px;border-radius:11px;background:rgba(0,240,255,.1);display:flex;align-items:center;justify-content:center;color:#00f0ff;font-size:1.1rem;flex-shrink:0;">
+          {% if pkg.device_type == 'Mobile' %}<i class="fas fa-mobile-alt"></i>{% elif pkg.device_type == 'Laptop' %}<i class="fas fa-laptop"></i>{% else %}<i class="fas fa-tablet-alt"></i>{% endif %}
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:.95rem;">{{ pkg.name }}</div>
+          <div style="font-size:.73rem;color:rgba(255,255,255,.35);margin-top:2px;">{{ pkg.device_type }}</div>
+        </div>
+      </div>
+      {% if pkg.booking_count > 0 %}
+      <span class="pill pill-cyan">{{ pkg.booking_count }} booked</span>
+      {% endif %}
+    </div>
+    <p style="font-size:.82rem;color:rgba(255,255,255,.4);line-height:1.6;margin-bottom:14px;">{{ pkg.description|truncatewords:18 }}</p>
+    <div style="display:flex;justify-content:space-between;margin-bottom:14px;padding:10px;background:rgba(0,0,0,.2);border-radius:9px;">
+      <div style="text-align:center;"><div style="font-size:1rem;font-weight:700;color:#00f0ff;">₹{{ pkg.price }}</div><div style="font-size:.68rem;color:rgba(255,255,255,.3);margin-top:2px;">Price</div></div>
+      <div style="width:1px;background:rgba(255,255,255,.07);"></div>
+      <div style="text-align:center;"><div style="font-size:1rem;font-weight:700;">{{ pkg.estimated_days }}</div><div style="font-size:.68rem;color:rgba(255,255,255,.3);margin-top:2px;">Days</div></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="editPackage({{ pkg.id }}, '{{ pkg.name }}', '{{ pkg.device_type }}', '{{ pkg.description|escapejs }}', {{ pkg.price }}, {{ pkg.estimated_days }})" class="btn btn-ghost btn-sm" style="flex:1;">
+        <i class="fas fa-edit"></i> Edit
+      </button>
+      <form method="POST" action="{% url 'admin_delete_package' %}" onsubmit="return confirm('Delete {{ pkg.name }}?');" style="flex:1;">
+        {% csrf_token %}
+        <input type="hidden" name="package_id" value="{{ pkg.id }}">
+        <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">
+          <i class="fas fa-trash-alt"></i> Delete
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="a-card" style="text-align:center;padding:50px;margin-bottom:24px;color:rgba(255,255,255,.25);">
+  <i class="fas fa-box-open" style="font-size:2.5rem;margin-bottom:14px;display:block;"></i>
+  <p>No packages yet. Add your first one below.</p>
+</div>
+{% endif %}
+
+<!-- Add Package Form -->
+<div class="a-card fu">
+  <div class="a-card-head">
+    <div class="a-card-title"><i class="fas fa-plus-circle" style="color:#00ff9c;"></i> <span id="formTitle">Add New Package</span></div>
+  </div>
+  <form id="packageForm" method="POST" action="{% url 'admin_add_package' %}">
+    {% csrf_token %}
+    <input type="hidden" name="package_id" id="packageId">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:14px;">
+      <div>
+        <label class="a-label">Package Name *</label>
+        <input type="text" name="name" id="pkgName" class="a-input" placeholder="e.g. Screen Replacement" required>
+      </div>
+      <div>
+        <label class="a-label">Device Type *</label>
+        <select name="device_type" id="pkgDevice" class="a-input" required>
+          <option value="">Select device</option>
+          <option value="Mobile">Mobile</option>
+          <option value="Laptop">Laptop</option>
+          <option value="Tablet">Tablet</option>
+        </select>
+      </div>
+      <div>
+        <label class="a-label">Price (₹) *</label>
+        <input type="number" name="price" id="pkgPrice" class="a-input" placeholder="e.g. 1499" min="1" step="0.01" required>
+      </div>
+      <div>
+        <label class="a-label">Estimated Days *</label>
+        <input type="number" name="estimated_days" id="pkgDays" class="a-input" placeholder="e.g. 3" min="1" required>
+      </div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <label class="a-label">Description *</label>
+      <textarea name="description" id="pkgDesc" class="a-input" rows="3" placeholder="Describe what this package covers..." required style="resize:vertical;"></textarea>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> <span id="formAction">Create</span> Package</button>
+      <button type="button" onclick="resetPackageForm()" class="btn btn-ghost">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<script>
+function editPackage(id, name, device, desc, price, days) {
+  document.getElementById('packageId').value = id;
+  document.getElementById('pkgName').value = name;
+  document.getElementById('pkgDevice').value = device;
+  document.getElementById('pkgDesc').value = desc;
+  document.getElementById('pkgPrice').value = price;
+  document.getElementById('pkgDays').value = days;
+  document.getElementById('formTitle').textContent = 'Edit Package';
+  document.getElementById('formAction').textContent = 'Update';
+  document.getElementById('packageForm').action = '{% url "admin_edit_package" %}';
+  document.getElementById('pkgName').focus();
+  document.getElementById('packageForm').scrollIntoView({behavior: 'smooth'});
+}
+
+function resetPackageForm() {
+  document.getElementById('packageId').value = '';
+  document.getElementById('pkgName').value = '';
+  document.getElementById('pkgDevice').value = '';
+  document.getElementById('pkgDesc').value = '';
+  document.getElementById('pkgPrice').value = '';
+  document.getElementById('pkgDays').value = '';
+  document.getElementById('formTitle').textContent = 'Add New Package';
+  document.getElementById('formAction').textContent = 'Create';
+  document.getElementById('packageForm').action = '{% url "admin_add_package" %}';
+}
+</script>
+{% endblock %}
